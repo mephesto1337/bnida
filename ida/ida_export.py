@@ -9,6 +9,7 @@ import ida_bytes
 import idautils
 import ida_funcs
 import idaapi
+import ida_typeinf
 import json
 from collections import OrderedDict
 
@@ -157,6 +158,23 @@ def get_structs():
     return structs
 
 
+def get_enums():
+    enums = OrderedDict()
+    til = ida_typeinf.get_idati()
+    total = ida_typeinf.get_ordinal_count(til)
+    for ord_idx in range(total):
+        tif = ida_typeinf.tinfo_t()
+        if ida_typeinf.get_type_ordinal(tif, til, ord_idx):
+            if tif.is_enum():
+                enum = ida_typeinf.enum_type_data_t()
+                tif.get_enum_details(enum)
+                name = tif.dstr()
+                enums[name] = {}
+                enums[name]['size'] = enum.get_size()
+                enums[name]['members'] = dict((m.name, m.value) for m in enum.all_constants())
+    return enums
+
+
 def main(json_file):
     json_array = {}
     print('Exporting analysis data to {}'.format(json_file))
@@ -166,6 +184,7 @@ def main(json_file):
     json_array['line_comments'] = get_line_comments()
     json_array['names'] = get_names()
     json_array['structs'] = get_structs()
+    json_array['enums'] = get_enums()
     print('Done exporting analysis data')
 
     with open(json_file, 'w') as f:

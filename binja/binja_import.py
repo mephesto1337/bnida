@@ -117,6 +117,14 @@ class ImportInBackground(BackgroundTaskThread):
 
             self.bv.define_user_type(struct_name, Type.structure_type(struct))
 
+    def import_enums(self, enums):
+        for enum_name, enum_info in enums.items():
+            enum = types.EnumerationBuilder.create(width=enum_info['size'])
+            for member_name, member_value in enum_info['members'].items():
+                enum.append(member_name, member_value)
+
+            self.bv.define_user_type(enum_name, Type.enumeration_type(self.bv.arch, enum))
+
     def import_names(self, names, sections):
         for addr, name in names.items():
             addr = self.adjust_addr(sections, int(addr))
@@ -152,6 +160,7 @@ class ImportInBackground(BackgroundTaskThread):
                                   json_array['sections'])
         self.import_names(json_array['names'], json_array['sections'])
         self.import_structures(json_array['structs'])
+        self.import_enums(json_array['enums'])
         self.bv.update_analysis_and_wait()
         log_info('Done importing analysis data')
 

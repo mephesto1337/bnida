@@ -95,6 +95,17 @@ class ExportInBackground(BackgroundTaskThread):
                 structures[struct_name]['members'] = members
         return structures
 
+    def get_enums(self):
+        enums = OrderedDict()
+        for type_name, vtype in self.bv.types:
+            if isinstance(vtype, types.EnumerationType):
+                enum_name = str(type_name)
+                members = dict((m.name, m.value) for m in vtype.members)
+                enums[enum_name] = {}
+                enums[enum_name]['size'] = vtype.width
+                enums[enum_name]['members'] = members
+        return enums
+
     def run(self):
         log_info('Exporting analysis data to {}'.format(
             self.options.json_file))
@@ -117,6 +128,9 @@ class ExportInBackground(BackgroundTaskThread):
 
         log_debug("Exporting structs")
         json_array['structs'] = self.get_structures()
+
+        log_debug("Exporting enums")
+        json_array['enums'] = self.get_enums()
 
         with open(self.options.json_file, 'w+') as f:
             json.dump(json_array, f, indent=4)

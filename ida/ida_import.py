@@ -10,6 +10,7 @@ import ida_segment
 import ida_struct
 import ida_bytes
 import ida_funcs
+import ida_typeinf
 import json
 
 
@@ -113,6 +114,31 @@ def import_structures(structures):
         curr_idx += 1
 
 
+def import_enums(enums):
+    for enum_name, enum_info in enums.items():
+        # Define enum type
+        tif = ida_typeinf.tinfo_t()
+        etd = ida_typeinf.enum_type_data_t()
+
+        for name, val in enum_info['members'].items():
+            c = ida_typeinf.enum_member_t(name, val)
+            etd.push_back(c)
+
+        # Apply enum details to tinfo_t
+        tif.create_enum(etd)
+
+        # Add enum to the local type library
+        til = ida_typeinf.get_idati()
+        ida_typeinf.set_numbered_type(
+            til,
+            ida_typeinf.BADORD,   # let IDA pick a free ordinal
+            ida_typeinf.NTF_REPLACE,
+            enum_name,
+            tif,
+            None
+        )
+
+
 def get_json(json_file):
     json_array = None
     if json_file is None:
@@ -139,6 +165,7 @@ def main(json_file):
     import_line_comments(json_array['line_comments'], json_array['sections'])
     import_names(json_array['names'], json_array['sections'])
     import_structures(json_array['structs'])
+    import_enums(json_array['enums'])
     print('Done importing analysis data')
 
 
