@@ -17,6 +17,7 @@ analysis data between Binja and IDA. A description of each plugin is provided be
 
 2. Copy the IDA scripts to your plugins folder (`C:\Program Files\IDA {version}\plugins` on Windows) and configure a hotkey.
    * These scripts can be run with `Alt + F7` from anywhere if you don't want to install them in the plugins folder.
+   * The IDA scripts support IDA 9.0 and newer (tested with 9.3 and 9.5).
 
 ## Usage
 

@@ -44,9 +44,8 @@ def adjust_addr(sections, addr):
     # Retrieve section start in IDA and adjust the addr
     ida_sections = idautils.Segments()
     for ea in ida_sections:
-        segm = ida_segment.getseg(ea)
-        if ida_segment.get_segm_name(segm) == section_name:
-            return addr - bn_section_start + segm.start_ea
+        if idc.get_segm_name(ea) == section_name:
+            return addr - bn_section_start + ea
 
     print('Section not found - name:{} addr:{:08x}'.format(section_name, addr))
     return None
@@ -58,7 +57,7 @@ def import_functions(functions, sections):
         if addr is None:
             continue
 
-        if ida_funcs.get_func(addr):
+        if idc.get_func_flags(addr) != -1:
             continue
 
         if not ida_funcs.add_func(addr):
@@ -71,13 +70,12 @@ def import_function_comments(comments, sections):
         if addr is None:
             continue
 
-        func = ida_funcs.get_func(addr)
-        if func is None:
+        if idc.get_func_flags(addr) == -1:
             print('Failed to apply function comment at offset:{:08x}'.format(
                 addr))
             continue
 
-        ida_funcs.set_func_cmt(func, comment, False)
+        idc.set_func_cmt(addr, comment, False)
 
 
 def import_line_comments(comments, sections):

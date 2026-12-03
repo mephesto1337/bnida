@@ -27,9 +27,8 @@ def get_single_comment(regular, repeatable):
 
 
 def get_single_function_comment(ea):
-    func = ida_funcs.get_func(ea)
-    regular = ida_funcs.get_func_cmt(func, False)
-    repeatable = ida_funcs.get_func_cmt(func, True)
+    regular = idc.get_func_cmt(ea, False) or None
+    repeatable = idc.get_func_cmt(ea, True) or None
     return get_single_comment(regular, repeatable)
 
 
@@ -62,12 +61,11 @@ def get_line_comments():
     last_comment = ''
     comments = {}
     for ea in idautils.Segments():
-        segm = ida_segment.getseg(ea)
-        name = ida_segment.get_segm_name(segm)
+        name = idc.get_segm_name(ea)
         if name == 'LOAD':
             continue
 
-        for i in range(segm.start_ea, segm.end_ea):
+        for i in range(ea, idc.get_segm_end(ea)):
             comment = get_single_line_comment(i)
             if comment and comment != last_comment:
                 comments[i] = comment
@@ -87,14 +85,13 @@ def get_names():
 def get_sections():
     sections = {}
     for ea in idautils.Segments():
-        segm = ida_segment.getseg(ea)
-        name = ida_segment.get_segm_name(segm)
+        name = idc.get_segm_name(ea)
         if name == 'LOAD':
             continue
 
         curr = {}
-        curr['start'] = segm.start_ea
-        curr['end'] = segm.end_ea
+        curr['start'] = ea
+        curr['end'] = idc.get_segm_end(ea)
         sections[name] = curr
 
     return sections
